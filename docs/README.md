@@ -1,0 +1,1 @@
+Sơ đồ kiến trúc và tài liệu thiết kế.
