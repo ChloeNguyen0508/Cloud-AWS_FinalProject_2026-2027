@@ -19,3 +19,4 @@ Region: us-east-1 (N. Virginia)
 | 11-db-rt-assoc.png | mtv-db-rt gắn với mtv-db-a và mtv-db-b |
 | 12-route-tables.png | Tổng quan 3 route table, mỗi bảng gắn 2 subnet |
 | 13-labrole.png | LabRole có sẵn, có LabInstanceProfile và quyền AmazonSSMManagedInstanceCore |
+| 14-budget.png | Budget Learner Lab cuối Week 1: đã dùng $0 trên $50 |
