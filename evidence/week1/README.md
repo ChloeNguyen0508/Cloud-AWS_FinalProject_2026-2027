@@ -12,3 +12,10 @@ Region: us-east-1 (N. Virginia)
 | 04-subnets.png | 6 subnet chia 3 tầng (public, app, db) trên 2 AZ us-east-1a và us-east-1b |
 | 05-subnet-tags.png | Tag của subnet mtv-app-a |
 | 06-public-ip.png | Bật auto-assign public IPv4 cho public subnet |
+| 07-igw.png | Internet Gateway mtv-igw đã gắn (Attached) vào mtv-vpc |
+| 08-public-rt-routes.png | mtv-public-rt có route local và route 0.0.0.0/0 ra Internet Gateway |
+| 09-public-rt-assoc.png | mtv-public-rt gắn với mtv-public-a và mtv-public-b |
+| 10-app-rt-assoc.png | mtv-app-rt gắn với mtv-app-a và mtv-app-b |
+| 11-db-rt-assoc.png | mtv-db-rt gắn với mtv-db-a và mtv-db-b |
+| 12-route-tables.png | Tổng quan 3 route table, mỗi bảng gắn 2 subnet |
+| 13-labrole.png | LabRole có sẵn, có LabInstanceProfile và quyền AmazonSSMManagedInstanceCore |
