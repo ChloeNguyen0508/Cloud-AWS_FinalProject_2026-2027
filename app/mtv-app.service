@@ -6,6 +6,7 @@ Wants=network-online.target
 [Service]
 User=ec2-user
 WorkingDirectory=/opt/mtv-app
+EnvironmentFile=/opt/mtv-app/app.env
 ExecStart=/opt/mtv-app/venv/bin/python /opt/mtv-app/app.py
 Restart=always
 
