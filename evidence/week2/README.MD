@@ -6,3 +6,15 @@
 | 01-app-sg.png | mtv-app-sg: cho phép TCP 8080 từ mtv-web-sg |
 | 02-db-sg.png | mtv-db-sg: cho phép MySQL 3306 từ mtv-app-sg |
 | 03-sg-list.png | Danh sách 3 Security Group trong mtv-vpc |
+| 04-web-server.png | mtv-web-server ở mtv-public-a, có IP public |
+| 05-nat-gateway.png | mtv-nat-a ở mtv-public-a, trạng thái Available |
+| 06-app-rt-nat.png | mtv-app-rt có route 0.0.0.0/0 ra NAT |
+| 07-app-server.png | mtv-app-server ở mtv-app-a, không có IP public |
+| 08-ssm-web.png | Vào web server bằng SSM, ra Internet bằng IP public của máy |
+| 09-ssm-app.png | Vào app server bằng SSM, ra Internet bằng IP của NAT |
+| 10-app-running.png | App Flask chạy trên app server, port 8080 |
+| 11-web-nginx.png | Web server gọi được app server, trực tiếp và qua Nginx |
+| 12-web-browser.png | Mở trang web từ trình duyệt qua web server |
+| 13-nat-deleted.png | Đã xóa NAT Gateway cuối buổi |
+| 14-eip-released.png | Đã trả Elastic IP |
+| 15-ec2-stopped.png | Đã dừng 2 máy EC2 |
