@@ -25,3 +25,5 @@
 | 20-web-db-blocked.png | Web server bị Security Group chặn khỏi cổng 3306 |
 | 21-browser-db.png | Trình duyệt đi qua đủ 3 tầng, số lượt truy cập tăng dần |
 | 22-rds-stopped.png | Đã dừng RDS cuối buổi |
+| 23-budget.png | Chi phí Learner Lab sau Week 2 |
+| 24-nacl-default.png | NACL mặc định của mtv-vpc, rule 100 cho phép tất cả |
