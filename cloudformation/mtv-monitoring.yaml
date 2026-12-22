@@ -1,0 +1,238 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: CloudWatch alarms and dashboard for the Multi-Tier VPC project - 24110144
+
+# ===== 1. THAM SO =====
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Email nhan canh bao (chi nhap luc tao stack, khong luu trong file)
+  WebInstanceId:
+    Type: String
+    Default: i-04ed37a8d9bd5b6ce
+    Description: ID cua mtv-web-server
+  AppInstanceId:
+    Type: String
+    Default: i-04296a0dce6b55287
+    Description: ID cua mtv-app-server
+  DbInstanceId:
+    Type: String
+    Default: mtv-db
+    Description: Ten cua RDS
+
+Resources:
+  # ===== 2. SNS TOPIC: kenh gui email khi co canh bao =====
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: mtv-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+      Tags:
+        - Key: Project
+          Value: MultiTierVPC
+        - Key: Owner
+          Value: "24110144"
+
+  # ===== 3. NAM ALARM =====
+  WebCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mtv-web-cpu-high
+      AlarmDescription: CPU web server tren 60 phan tram trong 5 phut
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: InstanceId
+          Value: !Ref WebInstanceId
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 60
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  AppCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mtv-app-cpu-high
+      AlarmDescription: CPU app server tren 60 phan tram trong 5 phut
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: InstanceId
+          Value: !Ref AppInstanceId
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 60
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  WebStatusAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mtv-web-status-failed
+      AlarmDescription: Web server khong qua status check
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed
+      Dimensions:
+        - Name: InstanceId
+          Value: !Ref WebInstanceId
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  DbCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mtv-db-cpu-high
+      AlarmDescription: CPU RDS tren 60 phan tram trong 5 phut
+      Namespace: AWS/RDS
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Ref DbInstanceId
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 60
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # 2147483648 byte = 2 GiB
+  DbStorageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mtv-db-storage-low
+      AlarmDescription: O dia RDS con trong duoi 2 GiB
+      Namespace: AWS/RDS
+      MetricName: FreeStorageSpace
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Ref DbInstanceId
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2147483648
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # ===== 4. DASHBOARD: trang gom trang thai alarm va bieu do =====
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: mtv-dashboard
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "alarm", "x": 0, "y": 0, "width": 24, "height": 3,
+              "properties": {
+                "title": "Trang thai alarm",
+                "alarms": [
+                "${WebCpuAlarm.Arn}",
+                "${AppCpuAlarm.Arn}",
+                "${WebStatusAlarm.Arn}",
+                "${DbCpuAlarm.Arn}",
+                "${DbStorageAlarm.Arn}"
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 3, "width": 8, "height": 6,
+              "properties": {
+                "title": "EC2 CPU (%)", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Average", "period": 300,
+                "metrics": [
+                ["AWS/EC2", "CPUUtilization", "InstanceId", "${WebInstanceId}", {"label": "web"}],
+                ["AWS/EC2", "CPUUtilization", "InstanceId", "${AppInstanceId}", {"label": "app"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 8, "y": 3, "width": 8, "height": 6,
+              "properties": {
+                "title": "EC2 Network In (byte)", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Average", "period": 300,
+                "metrics": [
+                ["AWS/EC2", "NetworkIn", "InstanceId", "${WebInstanceId}", {"label": "web"}],
+                ["AWS/EC2", "NetworkIn", "InstanceId", "${AppInstanceId}", {"label": "app"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 16, "y": 3, "width": 8, "height": 6,
+              "properties": {
+                "title": "EC2 Status check failed", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Maximum", "period": 300,
+                "metrics": [
+                ["AWS/EC2", "StatusCheckFailed", "InstanceId", "${WebInstanceId}", {"label": "web"}],
+                ["AWS/EC2", "StatusCheckFailed", "InstanceId", "${AppInstanceId}", {"label": "app"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 9, "width": 8, "height": 6,
+              "properties": {
+                "title": "RDS CPU (%)", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Average", "period": 300,
+                "metrics": [
+                ["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", "${DbInstanceId}"]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 8, "y": 9, "width": 8, "height": 6,
+              "properties": {
+                "title": "RDS so ket noi", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Average", "period": 300,
+                "metrics": [
+                ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", "${DbInstanceId}"]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 16, "y": 9, "width": 8, "height": 6,
+              "properties": {
+                "title": "RDS o dia con trong (byte)", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Average", "period": 300,
+                "metrics": [
+                ["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", "${DbInstanceId}"]
+                ]
+              }
+            }
+          ]
+        }
+
+# ===== 5. KET QUA =====
+Outputs:
+  TopicArn:
+    Description: ARN cua SNS topic
+    Value: !Ref AlertTopic
+  DashboardName:
+    Description: Ten dashboard
+    Value: !Ref Dashboard
