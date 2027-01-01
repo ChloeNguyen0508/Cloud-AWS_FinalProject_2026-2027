@@ -8,6 +8,6 @@
 | 03-eip-released.png | Elastic IP đã trả |
 | 04-ec2-stopped.png | 2 máy EC2 đã dừng |
 | 05-rds-stopped.png | RDS đã dừng ngày 22/12, tự bật lại sau 7 ngày |
-| 06-cost-explorer.png | Tổng chi phí trên Cost Explorer |
+| 06-cost-explorer.png | Chi phí tháng 12 trên Cost Explorer, $1.73 là gồm cả dự báo |
 | 07-cost-by-service.png | Chi phí tách theo từng dịch vụ |
 | 08-rds-stopped-again.png | Dừng lại RDS ngày 31/12 sau khi hết hạn 7 ngày |
