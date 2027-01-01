@@ -34,6 +34,7 @@ AZ us-east-1b có 3 subnet dự phòng: 10.0.2.0/24, 10.0.12.0/24, 10.0.22.0/24.
 - Kịch bản test: 9/9 PASS, chi tiết ở [docs/test-report.md](docs/test-report.md).
 - CloudWatch: 5 alarm, 1 dashboard, đã thử cảnh báo CPU và nhận được email.
 - Chi phí từ 10/12 đến 31/12/2026: $3.56 trên $50, chưa trừ credit.
+- Video demo: [xem trên Google Drive](https://drive.google.com/file/d/1mv_TZ77OedQAqivpwyePVhun8cbFOwRA/view)
 
 ## Cấu trúc thư mục
 
